@@ -13,3 +13,4 @@ mobile/android/key.properties
 !.env.example
 mobile/android/.kotlin/
 artifacts/*.apk
+mobile/phone-build.log

@@ -11,11 +11,25 @@ Students submit and track academic document requests in an Android app. Administ
 - [API guide](documentation/API.md) and [Postman collection](documentation/Records.postman_collection.json)
 - [Test cases and execution results](documentation/TEST_RESULTS.md)
 
-## Local demonstration on this computer
+## Run the demo on this computer and an Android phone
 
-The local Docker demo server listens at http://localhost:8000/. Sign in with demo_admin or demo_staff in the office console. Use demo_student or demo_staff in Android. The three synthetic accounts share the generated password in the ignored .env.demo-password file in this project directory.
+Open the [office console](http://localhost:8000/) on this computer and sign in as `demo_admin` or `demo_staff`. The three demo accounts share the password saved in the local `.env.demo-password` file.
 
-Install artifacts/student-records-demo.apk on the Android Studio emulator. This package uses the development API address at 10.0.2.2 and a development signing key. If the local containers are stopped, start records-appdev5-db and records-appdev5-demo in Docker Desktop before opening the app.
+1. Connect your Android phone to the same trusted Wi-Fi as this computer.
+2. On the phone, open [Download Student Records for Android](http://192.168.254.113:8001/download/). You can also copy `artifacts/student-records-phone.apk` from this workspace to the phone over USB.
+3. Open the downloaded APK. If Android requests permission to install apps from your browser or Files app, enable it for the installation. Open Student Records and sign in as `demo_student` or `demo_staff`.
+4. Submit a request in Android, then open **Requests** in the office console to assign it. Follow the [demonstration walkthrough](documentation/USER_MANUAL.md) for verification and release.
+
+The phone APK uses the development server at `192.168.254.113:8001`. Keep Docker Desktop running and this computer awake while testing. The existing `artifacts/student-records-demo.apk` uses the Android Studio emulator address instead.
+
+If the containers have stopped, open Docker Desktop or run the following from PowerShell:
+
+```powershell
+docker start records-appdev5-db
+docker start records-appdev5-demo records-appdev5-phone
+```
+
+If this computer's Wi-Fi address changes, the phone APK and the `records-appdev5-phone` container must use the new address. See the Windows setup below for building an APK with a different address.
 
 ## Quick start on Windows
 
@@ -54,7 +68,13 @@ flutter pub get
 flutter run --flavor demo
 ```
 
-The Android emulator uses `http://10.0.2.2:8000/api/`. For a physical phone use the computer’s LAN address in Django's `ALLOWED_HOSTS` and pass `--dart-define=API_BASE_URL=http://YOUR_COMPUTER_IP:8000/api/`. Build or install the demo APK only for trusted development networks.
+The Android emulator uses `http://10.0.2.2:8000/api/`. For a physical phone, add the computer's Wi-Fi address to Django's `ALLOWED_HOSTS`. For a direct Windows development server on port 8000, build from the `mobile` directory:
+
+```powershell
+flutter build apk --release --flavor demo --dart-define=API_BASE_URL=http://YOUR_COMPUTER_IP:8000/api/
+```
+
+The APK is written to `mobile/build/app/outputs/flutter-apk/app-demo-release.apk`. Use the port your backend is actually listening on. The demo flavor uses a development signing key and allows local HTTP for testing on trusted networks.
 
 ## Verification commands
 
