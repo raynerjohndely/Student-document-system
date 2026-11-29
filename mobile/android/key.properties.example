@@ -1,0 +1,4 @@
+storeFile=records-upload.jks
+storePassword=
+keyAlias=records
+keyPassword=

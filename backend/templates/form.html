@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<section class="panel form-panel">
+<form method="post">{% csrf_token %}{{ form.as_div }}
+{% if extra_form %}<fieldset data-student-fields><legend>Student profile</legend>{{ extra_form.as_div }}</fieldset>{% endif %}
+<button class="btn btn-primary mt-3">Save changes</button></form></section>
+{% if document %}<section class="panel form-panel mt-4"><div class="toolbar"><h2>Requirements</h2><a class="btn btn-outline-primary" href="/catalog/{{ document.pk }}/requirements/new/">Add requirement</a></div>
+{% for requirement in document.requirements.all %}<div class="line"><a href="/catalog/{{ document.pk }}/requirements/{{ requirement.pk }}/">{{ requirement.name }}</a><span>{% if requirement.active %}Active{% else %}Inactive{% endif %}</span><span>{% if requirement.mandatory %}Required{% else %}Optional{% endif %}</span></div>{% empty %}<p>No requirements configured.</p>{% endfor %}</section>{% endif %}
+{% endblock %}

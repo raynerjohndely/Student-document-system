@@ -1,0 +1,12 @@
+{$RECORDS_HOST} {
+    handle /static/* {
+        root * /srv
+        file_server
+    }
+    handle {
+        request_body {
+            max_size 160MB
+        }
+        reverse_proxy web:8000
+    }
+}

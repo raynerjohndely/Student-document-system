@@ -1,0 +1,15 @@
+**/__pycache__/
+.venv/
+.env
+backend/media/*
+!backend/media/.gitkeep
+backend/staticfiles/
+mobile/.dart_tool/
+mobile/build/
+mobile/android/local.properties
+mobile/android/key.properties
+*.jks
+.env.*
+!.env.example
+mobile/android/.kotlin/
+artifacts/*.apk

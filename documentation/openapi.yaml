@@ -1,0 +1,1799 @@
+openapi: 3.0.3
+info:
+  title: Student Document Request API
+  version: 1.0.0
+paths:
+  /api/attachments/{id}/download/:
+    get:
+      operationId: attachments_download_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - attachments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: No response body
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/profile/:
+    get:
+      operationId: auth_profile_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: auth_profile_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/documents/:
+    get:
+      operationId: documents_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - documents
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocumentList'
+          description: ''
+  /api/documents/{id}/:
+    get:
+      operationId: documents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - documents
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+  /api/documents/{id}/requirements/:
+    get:
+      operationId: documents_requirements_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - documents
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRequirementList'
+          description: ''
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/notifications/{id}/:
+    get:
+      operationId: notifications_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/notifications/{id}/read/:
+    patch:
+      operationId: notifications_read_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Count'
+          description: ''
+  /api/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Count'
+          description: ''
+  /api/reports/dashboard/:
+    get:
+      operationId: reports_dashboard_retrieve
+      parameters:
+      - in: query
+        name: document
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: personnel
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - submitted
+          - under_verification
+          - for_processing
+          - ready_for_release
+          - released
+          - rejected
+          type: string
+          minLength: 1
+        description: |-
+          * `submitted` - Submitted
+          * `under_verification` - Under Verification
+          * `for_processing` - For Processing
+          * `ready_for_release` - Ready for Release
+          * `released` - Released
+          * `rejected` - Rejected
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/reports/processing-time/:
+    get:
+      operationId: reports_processing_time_retrieve
+      parameters:
+      - in: query
+        name: document
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: personnel
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - submitted
+          - under_verification
+          - for_processing
+          - ready_for_release
+          - released
+          - rejected
+          type: string
+          minLength: 1
+        description: |-
+          * `submitted` - Submitted
+          * `under_verification` - Under Verification
+          * `for_processing` - For Processing
+          * `ready_for_release` - Ready for Release
+          * `released` - Released
+          * `rejected` - Rejected
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/reports/requests/:
+    get:
+      operationId: reports_requests_list
+      parameters:
+      - in: query
+        name: document
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: personnel
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - submitted
+          - under_verification
+          - for_processing
+          - ready_for_release
+          - released
+          - rejected
+          type: string
+          minLength: 1
+        description: |-
+          * `submitted` - Submitted
+          * `under_verification` - Under Verification
+          * `for_processing` - For Processing
+          * `ready_for_release` - Ready for Release
+          * `released` - Released
+          * `rejected` - Rejected
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRequestList'
+          description: ''
+  /api/reports/staff-performance/:
+    get:
+      operationId: reports_staff_performance_retrieve
+      parameters:
+      - in: query
+        name: document
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: personnel
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - submitted
+          - under_verification
+          - for_processing
+          - ready_for_release
+          - released
+          - rejected
+          type: string
+          minLength: 1
+        description: |-
+          * `submitted` - Submitted
+          * `under_verification` - Under Verification
+          * `for_processing` - For Processing
+          * `ready_for_release` - Ready for Release
+          * `released` - Released
+          * `rejected` - Rejected
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/requests/:
+    get:
+      operationId: requests_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - for_processing
+          - ready_for_release
+          - rejected
+          - released
+          - submitted
+          - under_verification
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRequestList'
+          description: ''
+    post:
+      operationId: requests_create
+      description: For multipart uploads, repeat the file field requirement_<id> for
+        each file.
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmitInputRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubmitInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/:
+    get:
+      operationId: requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/approve/:
+    post:
+      operationId: requests_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RemarksRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemarksRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RemarksRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/assign/:
+    post:
+      operationId: requests_assign_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignInputRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/attachments/:
+    post:
+      operationId: requests_attachments_create
+      description: Repeat the multipart file field requirement_<id> for each file.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+                  format: binary
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/history/:
+    get:
+      operationId: requests_history_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoryList'
+          description: ''
+  /api/requests/{id}/ready/:
+    post:
+      operationId: requests_ready_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReadyInputRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadyInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReadyInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/reject/:
+    post:
+      operationId: requests_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RejectInputRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RejectInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/release/:
+    post:
+      operationId: requests_release_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReleaseInputRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReleaseInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/start-verification/:
+    post:
+      operationId: requests_start_verification_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RemarksRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemarksRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RemarksRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/requests/{id}/verify/:
+    post:
+      operationId: requests_verify_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyInputRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+          description: ''
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - ht
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/staff/assigned-requests/:
+    get:
+      operationId: staff_assigned_requests_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRequestList'
+          description: ''
+components:
+  schemas:
+    AssignInputRequest:
+      type: object
+      properties:
+        remarks:
+          type: string
+          maxLength: 4000
+        internal_remarks:
+          type: string
+          maxLength: 4000
+        personnel:
+          type: integer
+          minimum: 1
+      required:
+      - personnel
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        requirement:
+          type: integer
+        original_name:
+          type: string
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - original_name
+      - requirement
+    BlankEnum:
+      enum:
+      - ''
+    Count:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
+    Document:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 30
+        description:
+          type: string
+        guidelines:
+          type: string
+        processing_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        requirements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Requirement'
+      required:
+      - code
+      - description
+      - id
+      - name
+      - requirements
+    History:
+      type: object
+      properties:
+        previous:
+          oneOf:
+          - $ref: '#/components/schemas/RequestStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        status:
+          $ref: '#/components/schemas/RequestStatusEnum'
+        remarks:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - status
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    MethodEnum:
+      enum:
+      - pickup
+      - representative
+      - other
+      type: string
+      description: |-
+        * `pickup` - Personal pickup
+        * `representative` - Authorized representative
+        * `other` - Other approved method
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        request:
+          type: integer
+        title:
+          type: string
+          maxLength: 140
+        message:
+          type: string
+        read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - message
+      - request
+      - title
+    PaginatedDocumentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+    PaginatedHistoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Request'
+    PaginatedRequirementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Requirement'
+    PatchedProfileRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        contact_number:
+          type: string
+          maxLength: 30
+        program:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 150
+        year_level:
+          type: integer
+          maximum: 10
+          minimum: 1
+          writeOnly: true
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_number:
+          type: string
+          maxLength: 30
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        student_profile:
+          allOf:
+          - $ref: '#/components/schemas/Student'
+          readOnly: true
+      required:
+      - email
+      - id
+      - role
+      - student_profile
+      - username
+    ReadyInputRequest:
+      type: object
+      properties:
+        remarks:
+          type: string
+          maxLength: 4000
+        internal_remarks:
+          type: string
+          maxLength: 4000
+        instructions:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - instructions
+    RefreshInputRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Register:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        contact_number:
+          type: string
+          maxLength: 30
+        student_profile:
+          $ref: '#/components/schemas/Student'
+      required:
+      - email
+      - first_name
+      - last_name
+      - student_profile
+      - username
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        contact_number:
+          type: string
+          maxLength: 30
+        student_profile:
+          $ref: '#/components/schemas/StudentRequest'
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+      - student_profile
+      - username
+    RejectInputRequest:
+      type: object
+      properties:
+        remarks:
+          type: string
+          maxLength: 4000
+        internal_remarks:
+          type: string
+          maxLength: 4000
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - reason
+    Release:
+      type: object
+      properties:
+        recipient:
+          type: string
+          maxLength: 150
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        released_at:
+          type: string
+          format: date-time
+      required:
+      - method
+      - recipient
+      - released_at
+    ReleaseInputRequest:
+      type: object
+      properties:
+        remarks:
+          type: string
+          maxLength: 4000
+        internal_remarks:
+          type: string
+          maxLength: 4000
+        recipient:
+          type: string
+          minLength: 1
+          maxLength: 150
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        release_remarks:
+          type: string
+          maxLength: 4000
+        released_at:
+          type: string
+          format: date-time
+      required:
+      - method
+      - recipient
+    RemarksRequest:
+      type: object
+      properties:
+        remarks:
+          type: string
+          maxLength: 4000
+        internal_remarks:
+          type: string
+          maxLength: 4000
+    Request:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: string
+          nullable: true
+          maxLength: 40
+        document:
+          type: integer
+        document_name:
+          type: string
+        student_name:
+          type: string
+        copies:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        purpose:
+          type: string
+          maxLength: 500
+        remarks:
+          type: string
+        status:
+          $ref: '#/components/schemas/RequestStatusEnum'
+        status_label:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        release_instructions:
+          type: string
+        rejection_reason:
+          type: string
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+        verifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Verification'
+        release:
+          allOf:
+          - $ref: '#/components/schemas/Release'
+          nullable: true
+        assigned_to:
+          type: integer
+          nullable: true
+      required:
+      - attachments
+      - copies
+      - document
+      - document_name
+      - id
+      - purpose
+      - release
+      - status_label
+      - student_name
+      - submitted_at
+      - verifications
+    RequestStatusEnum:
+      enum:
+      - submitted
+      - under_verification
+      - for_processing
+      - ready_for_release
+      - released
+      - rejected
+      type: string
+      description: |-
+        * `submitted` - Submitted
+        * `under_verification` - Under Verification
+        * `for_processing` - For Processing
+        * `ready_for_release` - Ready for Release
+        * `released` - Released
+        * `rejected` - Rejected
+    Requirement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        instructions:
+          type: string
+        mandatory:
+          type: boolean
+      required:
+      - id
+      - name
+    RoleEnum:
+      enum:
+      - admin
+      - staff
+      - student
+      type: string
+      description: |-
+        * `admin` - Administrator
+        * `staff` - Records personnel
+        * `student` - Student
+    Student:
+      type: object
+      properties:
+        student_id:
+          type: string
+          maxLength: 40
+        program:
+          type: string
+          maxLength: 150
+        year_level:
+          type: integer
+          maximum: 10
+          minimum: 1
+      required:
+      - program
+      - student_id
+      - year_level
+    StudentRequest:
+      type: object
+      properties:
+        student_id:
+          type: string
+          minLength: 1
+          maxLength: 40
+        program:
+          type: string
+          minLength: 1
+          maxLength: 150
+        year_level:
+          type: integer
+          maximum: 10
+          minimum: 1
+      required:
+      - program
+      - student_id
+      - year_level
+    SubmitInputRequest:
+      type: object
+      properties:
+        document:
+          type: integer
+          minimum: 1
+        copies:
+          type: integer
+          maximum: 30
+          minimum: 1
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 500
+        remarks:
+          type: string
+          maxLength: 4000
+      required:
+      - copies
+      - document
+      - purpose
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Verification:
+      type: object
+      properties:
+        requirement:
+          type: integer
+        name:
+          type: string
+          maxLength: 150
+        instructions:
+          type: string
+        mandatory:
+          type: boolean
+        verified:
+          type: boolean
+          nullable: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - mandatory
+      - name
+      - requirement
+    VerifyInputRequest:
+      type: object
+      properties:
+        remarks:
+          type: string
+          maxLength: 4000
+        internal_remarks:
+          type: string
+          maxLength: 4000
+        requirement:
+          type: integer
+          minimum: 1
+        verified:
+          type: boolean
+      required:
+      - requirement
+      - verified
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
