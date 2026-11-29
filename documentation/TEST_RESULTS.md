@@ -16,13 +16,13 @@ Executed using Django 6.1.3, Django REST Framework 3.18.3, Python 3.13, and Post
 | Concurrent submissions | Two simultaneous valid submissions produce different tracking numbers. | Passed |
 | CSRF on assignment | A session-authenticated POST without a CSRF token returns 403 and leaves the assignment untouched. | Passed |
 
-All nine backend tests passed. Django system checks passed, migrations applied to PostgreSQL, and no model changes were missing from migrations. The OpenAPI schema passed validation. The production Compose file passed configuration parsing.
+All nine backend tests passed. Both seeded office accounts also signed in through the live Django form and reached their request queues. Django system checks passed, migrations applied to PostgreSQL, and no model changes were missing from migrations. The OpenAPI schema passed validation. The production Compose file passed configuration parsing.
 
 ## Flutter
 
 Flutter 3.50.1 analysis reported no issues. All four Flutter unit and widget tests passed. These cover the login form, password visibility, rendered status labels, API response parsing, JWT authorization headers, and pagination.
 
-The full Android device scenario is in `mobile/integration_test/workflow_test.dart`. It uses a real backend with the seeded demo accounts. The manual file-picker and office browser steps are described in the [defense walkthrough](USER_MANUAL.md).
+The Android integration test passed on emulator-5556 against the live Django and PostgreSQL demo. It signed in through the Flutter screen, submitted a real multipart PNG, downloaded it as assigned staff, completed verification and release, checked student notifications and the administrator report, and recorded a second request with a rejection reason. The test is in `mobile/integration_test/workflow_test.dart`. The manual file-picker and office browser steps are described in the [defense walkthrough](USER_MANUAL.md).
 
 ## Android package
 

@@ -13,8 +13,8 @@
 | 9 · Reporting | Tested PostgreSQL dashboard counts, report filtering, completion rate for empty cohorts, and CSV export. |
 | 10 · Flutter student | Implemented registration, login, catalog, multipart intake, timeline, notifications, and profile. Flutter unit and widget tests passed. |
 | 11 · Flutter personnel | Implemented assigned and completed queues, authorized attachment opening, requirement review, rejection and release forms. Staff API scenarios passed on PostgreSQL. |
-| 12 · Integration | Django web-to-API workflow passed on PostgreSQL. Android device integration is tracked in the test results. |
-| 13 · Testing | Nine backend tests and four Flutter unit/widget tests passed. Django and Flutter checks passed. |
+| 12 · Integration | Django web-to-API workflow and Android emulator integration both passed against the PostgreSQL backend. |
+| 13 · Testing | Nine backend tests, four Flutter unit/widget tests, and one Android integration test passed. Django and Flutter checks passed. |
 | 14 · Documentation and Android package | Added setup, deployment, manuals, SRS, manuscript draft, diagrams, data dictionary, Postman, and OpenAPI. Built the demo release APK and verified its signature. |
 
 ## Final deliverables
