@@ -1,7 +1,5 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from django.utils import timezone
-
 from accounts.models import StudentProfile, User
 from documents.models import DocumentRequirement, DocumentType
 from requests_management.models import ReleaseRecord

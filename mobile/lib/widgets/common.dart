@@ -4,6 +4,74 @@ import 'package:flutter/material.dart';
 import '../models/records.dart';
 import '../services/records_api.dart';
 
+class WorkflowConfirmation extends StatelessWidget {
+  const WorkflowConfirmation({
+    super.key,
+    required this.action,
+    required this.requestNumber,
+    required this.message,
+    this.destructive = false,
+  });
+
+  final String action;
+  final String requestNumber;
+  final String message;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final accent = destructive ? colors.error : colors.primary;
+    return AlertDialog(
+      scrollable: true,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      icon: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: destructive
+                ? colors.errorContainer
+                : colors.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(Icons.priority_high_rounded, color: accent),
+          ),
+        ),
+      ),
+      title: Text('$action?', textAlign: TextAlign.start),
+      content: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: 'Request $requestNumber. ',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            TextSpan(text: message),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: destructive ? colors.onError : colors.onPrimary,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(action),
+        ),
+      ],
+    );
+  }
+}
+
 class StatusChip extends StatelessWidget {
   const StatusChip(this.status, {super.key});
   final String status;

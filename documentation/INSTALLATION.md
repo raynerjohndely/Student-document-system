@@ -29,6 +29,58 @@ Point a real domain at a Linux host with Docker Compose and open ports 80 and 44
 
 Run `docker compose exec web python manage.py createsuperuser` once. Use `docker compose exec web python manage.py check --deploy` and verify HTTPS, sign-in, private download, and backups before onboarding users. Back up the PostgreSQL database and media together. Confirm restore against an isolated environment. Schedule `python manage.py flushexpiredtokens` as part of production maintenance.
 
+## Vercel deployment
+
+Vercel hosts the Django web console and API. Deploy from `student_document_system/backend`, where `manage.py` lives. For a connected Git repository, select `backend` as the project's Root Directory. Keep the Django build and output settings at their defaults so Vercel can detect the WSGI application and collect static files. [Vercel Django guide](https://vercel.com/docs/frameworks/full-stack/django)
+
+### Link the project and configure its services
+
+In PowerShell, open `student_document_system/backend` and run:
+
+```powershell
+npx.cmd vercel@latest login
+npx.cmd vercel@latest link
+```
+
+In the linked project's dashboard, connect hosted PostgreSQL through Vercel Storage. Neon provides a pooled connection URL for the application and a direct URL for maintenance. [Neon integration](https://vercel.com/marketplace/neon)
+
+From the same project's **Storage** page, choose **Create Database → Blob**, select **Private**, and create a store named `student-records-attachments`. Connect it to the project for **Production**. Vercel makes the store credentials available to the app when you deploy. [Private Blob storage](https://vercel.com/docs/vercel-blob/private-storage)
+
+Check these values on the project's **Environment Variables** page under **Production**. For preview deployments, connect a separate test database and private store to **Preview**.
+
+| Variable | Value |
+| --- | --- |
+| `SECRET_KEY` | A strong random Django key. Generate it locally with `python -c "import secrets; print(secrets.token_urlsafe(64))"`. |
+| `DATABASE_URL` | The hosted PostgreSQL URL. Use the pooled URL if available. |
+| `BLOB_READ_WRITE_TOKEN` | Added by Vercel when you connect the private store. If the connection uses Vercel OIDC, the SDK can use the connected `BLOB_STORE_ID` instead. |
+| `ALLOWED_HOSTS` | Optional comma-separated hostnames for additional custom domains, without `https://`. Keep Vercel's system environment variables enabled for its generated domains. |
+
+### Initialize the database and deploy
+
+From `backend`, use a fresh PowerShell window with your Python virtual environment active. Enter the hosted database's direct PostgreSQL URL with `sslmode=require` or your provider's stronger TLS setting. The temporary secret below is for the management commands in this shell. The running app uses the key saved in Vercel.
+
+```powershell
+python -m pip install -r requirements.txt
+$databaseUrl = Read-Host 'Hosted PostgreSQL URL' -AsSecureString
+$env:DATABASE_URL = [pscredential]::new('postgres', $databaseUrl).GetNetworkCredential().Password
+$env:DEBUG = '0'
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(64))"
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+Run `migrate` before deploying any release that adds database migrations. Run `createsuperuser` once for a new database. For an existing system, migrate the database and copy its media into the private store using the same pathnames stored in the database. Close the PowerShell window to clear the temporary environment variables.
+
+From `backend`, run `npx.cmd vercel@latest deploy --prod`. Open `/login/` on the production URL and sign in with the administrator you created. Use the web console to add the document catalog and staff accounts. Test a submission and verify that authorized staff can download its attachment. Vercel deployments limit attachments to 4 MiB total per submission to leave room for multipart overhead. Downloading existing files larger than Vercel's 4.5 MB function response limit requires a separate download path. [Vercel Functions limits](https://vercel.com/docs/functions/limitations)
+
+Build the Android APK separately from `mobile` using the production domain:
+
+```powershell
+flutter build apk --release --flavor production --dart-define=API_BASE_URL=https://your-project.vercel.app/api/
+```
+
+To offer the APK on the website, copy the signed APK to `backend/static/downloads/student-records.apk` before deploying from `backend` with the Vercel CLI. Vercel serves the APK as a static asset, and the sign-in page shows the download when the file is present. Repeat the copy when releasing a new APK. Use the demo flavor for testing and the production-signed APK for institutional distribution.
+
 ## Android release signing
 
 For testing, `flutter build apk --release --flavor demo` builds a debug-key-signed, release-mode APK in `mobile/build/app/outputs/flutter-apk/`. The demo app ID ends with `.demo`.

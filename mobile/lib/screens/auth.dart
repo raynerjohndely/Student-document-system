@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/session.dart';
 import '../services/records_api.dart';
+import '../utils/config.dart';
 import '../widgets/common.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -98,6 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                     child: const Text('Create a student account'),
                   ),
+                  ServerSettingsButton(enabled: !busy),
                 ],
               ),
             ),
@@ -105,6 +107,97 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     ),
+  );
+}
+
+class ServerSettingsButton extends StatelessWidget {
+  const ServerSettingsButton({super.key, this.enabled = true});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.read<Session>();
+    if (!session.api.allowServerOverride) return const SizedBox.shrink();
+    return TextButton(
+      onPressed: enabled
+          ? () => showDialog<void>(
+              context: context,
+              builder: (_) => _ServerSettingsDialog(session),
+            )
+          : null,
+      child: const Text('Server settings'),
+    );
+  }
+}
+
+class _ServerSettingsDialog extends StatefulWidget {
+  const _ServerSettingsDialog(this.session);
+
+  final Session session;
+
+  @override
+  State<_ServerSettingsDialog> createState() => _ServerSettingsDialogState();
+}
+
+class _ServerSettingsDialogState extends State<_ServerSettingsDialog> {
+  final form = GlobalKey<FormState>();
+  late String address = widget.session.api.baseUrl;
+  bool saving = false;
+  String? errorMessage;
+
+  Future<void> save() async {
+    if (!form.currentState!.validate()) return;
+    form.currentState!.save();
+    setState(() {
+      saving = true;
+      errorMessage = null;
+    });
+    try {
+      await widget.session.configureServer(address);
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          saving = false;
+          errorMessage = 'Could not save the server address. Try again.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Server settings'),
+    content: Form(
+      key: form,
+      child: TextFormField(
+        initialValue: address,
+        enabled: !saving,
+        keyboardType: TextInputType.url,
+        decoration: InputDecoration(
+          labelText: 'Server URL',
+          errorText: errorMessage,
+          errorMaxLines: 3,
+        ),
+        validator: (value) {
+          try {
+            normalizeApiBase(value ?? '');
+            return null;
+          } on FormatException catch (error) {
+            return error.message;
+          }
+        },
+        onSaved: (value) => address = value!,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: saving ? null : () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: saving ? null : save, child: const Text('Save')),
+    ],
   );
 }
 

@@ -5,6 +5,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -16,8 +17,8 @@ from django.urls import path
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts.models import StudentProfile, User
-from documents.models import DocumentRequirement, DocumentType
+from accounts.models import User
+from documents.models import DocumentType
 from reports import services as reporting
 from requests_management import services
 from requests_management.api import download
@@ -40,6 +41,13 @@ admin = role_required(User.Role.ADMIN)
 
 class Login(auth_views.LoginView):
     template_name = "login.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        apk = "downloads/student-records.apk"
+        if finders.find(apk):
+            context["android_apk"] = apk
+        return context
 
     def post(self, request, *args, **kwargs):
         key = f"web-auth:{request.META.get('REMOTE_ADDR', '')}"
@@ -286,10 +294,14 @@ def reports(request):
                                "monthly": today.replace(day=1)}[period].isoformat()
         input_data["end"] = today.isoformat()
     filters = reporting.ReportFilters(data=input_data)
-    if not filters.is_valid():
+    valid = filters.is_valid()
+    items = services.visible_requests(request.user)
+    if valid:
+        items = reporting.cohort(items, filters.validated_data)
+    else:
         messages.error(request, str(filters.errors))
-    items = reporting.cohort(services.visible_requests(request.user), filters.validated_data)
-    if request.GET.get("export") == "csv" and not filters.errors:
+        items = items.none()
+    if request.GET.get("export") == "csv" and valid:
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="request-report.csv"'
         writer = csv.writer(response)
@@ -298,10 +310,14 @@ def reports(request):
             writer.writerow(map(csv_value, [item.number, item.document.name, item.get_status_display(),
                                            str(item.assigned_to or ""), item.submitted_at.isoformat()]))
         return response
-    return render(request, "reports.html", {"title": "Reports and analytics", "data": reporting.dashboard(items),
+    query = request.GET.copy()
+    query.pop("page", None)
+    query.pop("export", None)
+    data = {**reporting.summarize(items), "documents": reporting.group(items, "document__name")}
+    return render(request, "reports.html", {"title": "Reports and analytics", "data": data,
         "staff": reporting.staff_performance(items), "page": page(request, items), "documents": DocumentType.objects.order_by("name"),
         "personnel": User.objects.filter(role=User.Role.STAFF).order_by("username"), "statuses": Status.choices,
-        "query": request.GET.urlencode()})
+        "query": query.urlencode()})
 
 urlpatterns = [
     path("", dashboard, name="dashboard"),

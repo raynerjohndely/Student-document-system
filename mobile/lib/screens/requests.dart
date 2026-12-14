@@ -184,12 +184,18 @@ class _RequestDetailState extends State<RequestDetail> {
     }
   }
 
-  Future<void> action(String code, String label, [Json? requirement]) async {
+  Future<void> action(
+    String requestNumber,
+    String code,
+    String label, [
+    Json? requirement,
+  ]) async {
     final changed = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => StaffAction(
           route: '$route$code/',
+          requestNumber: requestNumber,
           code: code,
           label: label,
           requirement: requirement,
@@ -294,8 +300,12 @@ class _RequestDetailState extends State<RequestDetail> {
                       ? const Icon(Icons.edit_outlined)
                       : null,
                   onTap: status == 'under_verification'
-                      ? () =>
-                            action('verify', 'Review requirement', requirement)
+                      ? () => action(
+                          item['number'],
+                          'verify',
+                          'Review requirement',
+                          requirement,
+                        )
                       : null,
                 ),
               ),
@@ -303,28 +313,35 @@ class _RequestDetailState extends State<RequestDetail> {
           if (staff) ...[
             if (status == 'submitted')
               FilledButton(
-                onPressed: () =>
-                    action('start-verification', 'Start verification'),
+                onPressed: () => action(
+                  item['number'],
+                  'start-verification',
+                  'Start verification',
+                ),
                 child: const Text('Start verification'),
               ),
             if (status == 'under_verification') ...[
               FilledButton(
-                onPressed: () => action('approve', 'Approve for processing'),
+                onPressed: () =>
+                    action(item['number'], 'approve', 'Approve for processing'),
                 child: const Text('Approve for processing'),
               ),
               OutlinedButton(
-                onPressed: () => action('reject', 'Reject request'),
+                onPressed: () =>
+                    action(item['number'], 'reject', 'Reject request'),
                 child: const Text('Reject request'),
               ),
             ],
             if (status == 'for_processing')
               FilledButton(
-                onPressed: () => action('ready', 'Mark ready for release'),
+                onPressed: () =>
+                    action(item['number'], 'ready', 'Mark ready for release'),
                 child: const Text('Mark ready for release'),
               ),
             if (status == 'ready_for_release')
               FilledButton(
-                onPressed: () => action('release', 'Record release'),
+                onPressed: () =>
+                    action(item['number'], 'release', 'Record release'),
                 child: const Text('Record release'),
               ),
           ],
@@ -351,11 +368,13 @@ class StaffAction extends StatefulWidget {
   const StaffAction({
     super.key,
     required this.route,
+    required this.requestNumber,
     required this.code,
     required this.label,
     this.requirement,
   });
   final String route;
+  final String requestNumber;
   final String code;
   final String label;
   final Json? requirement;
@@ -410,20 +429,27 @@ class _StaffActionState extends State<StaffAction> {
 
   Future<void> submit() async {
     if (!form.currentState!.validate()) return;
+    final message = switch (widget.code) {
+      'start-verification' => 'Move this request to Under Verification.',
+      'verify' =>
+        'Mark ${widget.requirement!['name']} as ${verified ? 'verified' : 'deficient'}.',
+      'approve' =>
+        'Move this request to For Processing and notify the student.',
+      'reject' =>
+        'Close this request and share the rejection reason with the student.',
+      'ready' =>
+        'Notify the student that the document is ready and share the release instructions.',
+      'release' =>
+        'Record the release to ${detail.text.trim()} and notify the student. This closes the request.',
+      _ => 'Save the changes to this request.',
+    };
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(widget.label),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Confirm'),
-          ),
-        ],
+      builder: (context) => WorkflowConfirmation(
+        action: widget.code == 'verify' ? 'Save verification' : widget.label,
+        requestNumber: widget.requestNumber,
+        message: message,
+        destructive: widget.code == 'reject',
       ),
     );
     if (confirmed != true || !mounted) return;

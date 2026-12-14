@@ -22,7 +22,7 @@ class Session extends ChangeNotifier {
     notifyListeners();
     try {
       await api.restore();
-      if (api.refreshToken != null) user = await api.get('auth/profile/');
+      if (api.refreshToken != null) user = await _mobileProfile();
     } catch (error) {
       if (api.refreshToken != null) startupError = errorText(error);
     } finally {
@@ -33,12 +33,30 @@ class Session extends ChangeNotifier {
 
   Future<void> login(String username, String password) async {
     await api.login(username, password);
+    try {
+      user = await _mobileProfile();
+    } catch (_) {
+      if (api.refreshToken != null) await api.clear();
+      rethrow;
+    }
+    startupError = null;
+    notifyListeners();
+  }
+
+  Future<Json> _mobileProfile() async {
     final found = await api.get('auth/profile/');
     if (found['role'] == 'admin') {
       await api.logout();
       throw StateError('Administrators sign in through the web dashboard.');
     }
-    user = found;
+    return found;
+  }
+
+  Future<void> configureServer(String address) async {
+    final previous = api.baseUrl;
+    await api.configureServer(address);
+    if (api.baseUrl == previous) return;
+    user = null;
     startupError = null;
     notifyListeners();
   }

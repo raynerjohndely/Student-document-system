@@ -12,5 +12,20 @@
 {% if verification %}{% for entry,form in verification %}<form class="verification" action="{% url 'workflow' item.pk 'verify' %}" method="post">{% csrf_token %}<h3>{{ entry.name }}{% if entry.mandatory %} · Required{% endif %}</h3><p>{{ entry.instructions }}</p>
 <p>{% if entry.verified == True %}Verified{% elif entry.verified == False %}Deficient{% else %}Awaiting review{% endif %}</p>{{ form.as_div }}<button class="btn btn-outline-primary">Save verification</button></form>{% endfor %}
 {% else %}<ul>{% for entry in item.verifications.all %}<li>{{ entry.name }} · {% if entry.verified == True %}Verified{% elif entry.verified == False %}Deficient{% else %}Awaiting review{% endif %}{% if entry.reviewed_at %} · {{ entry.reviewer }} · {{ entry.reviewed_at }}{% endif %}{% if entry.remarks %}<br>{{ entry.remarks }}{% endif %}</li>{% endfor %}</ul>{% endif %}</section>{% endif %}
-{% for action,label,form in actions %}<details class="panel form-panel mt-3"><summary>{{ label }}</summary><form action="{% url 'workflow' item.pk action %}" method="post" data-confirm="{{ label }}?">{% csrf_token %}{{ form.as_div }}<button class="btn btn-primary mt-2">{{ label }}</button></form></details>{% endfor %}
+{% for action,label,form in actions %}<details class="panel form-panel mt-3"><summary>{{ label }}</summary><form action="{% url 'workflow' item.pk action %}" method="post" data-workflow-label="{{ label }}" data-workflow-action="{{ action }}">{% csrf_token %}{{ form.as_div }}<button class="btn btn-primary mt-2">{{ label }}</button></form></details>{% endfor %}
+{% if actions %}
+<dialog class="workflow-dialog" data-workflow-dialog data-request-number="{{ item.number }}" aria-labelledby="workflow-dialog-title" aria-describedby="workflow-dialog-description">
+  <form method="dialog">
+    <div class="workflow-dialog-body">
+      <span class="workflow-dialog-icon" aria-hidden="true">!</span>
+      <h2 id="workflow-dialog-title"></h2>
+      <p id="workflow-dialog-description"></p>
+    </div>
+    <div class="workflow-dialog-actions">
+      <button type="submit" value="cancel" autofocus>Cancel</button>
+      <button type="submit" value="confirm" data-workflow-confirm></button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
 {% endblock %}

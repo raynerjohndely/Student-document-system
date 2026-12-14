@@ -1,6 +1,7 @@
 // Keep the Flutter SDK Material 3 import compatible across stable SDK versions.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:student_records/models/records.dart';
@@ -34,6 +35,29 @@ void main() {
       const MaterialApp(home: Scaffold(body: StatusChip('ready_for_release'))),
     );
     expect(find.text('Ready for Release'), findsOneWidget);
+  });
+
+  testWidgets('Demo sign-in lets users update the server URL', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = RecordsApi(allowServerOverride: true);
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => Session(api),
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
+    await tester.tap(find.text('Server settings'));
+    await tester.pumpAndSettle();
+    final serverField = find.widgetWithText(TextFormField, 'Server URL');
+    await tester.enterText(serverField, 'invalid');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter a server URL'), findsOneWidget);
+    await tester.enterText(serverField, 'http://192.168.1.20:8001');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(api.baseUrl, 'http://192.168.1.20:8001/api/');
+    expect(find.text('Server URL'), findsNothing);
   });
 
   test('List parser understands paginated and plain API responses', () {

@@ -5,7 +5,7 @@ from django.db.models.functions import TruncMonth
 from rest_framework import serializers
 
 from accounts.models import User
-from requests_management.models import FINAL, DocumentRequest, RequestHistory, Status
+from requests_management.models import FINAL, RequestHistory, Status
 
 class ReportFilters(serializers.Serializer):
     start = serializers.DateField(required=False)
@@ -51,7 +51,7 @@ def summarize(items):
     }
 
 def group(items, field):
-    return list(items.order_by().values(field).annotate(total=Count("pk")).order_by(field).values_list(field, "total"))
+    return list(items.values(field).annotate(total=Count("pk")).order_by(field).values_list(field, "total"))
 
 def staff_performance(items):
     result = []
@@ -62,7 +62,7 @@ def staff_performance(items):
     return result
 
 def dashboard(items):
-    monthly = items.order_by().annotate(month=TruncMonth("submitted_at")).values("month").annotate(total=Count("pk")).order_by("month")
+    monthly = items.annotate(month=TruncMonth("submitted_at")).values("month").annotate(total=Count("pk")).order_by("month")
     return {
         **summarize(items),
         "total_students": User.objects.filter(role=User.Role.STUDENT).count(),

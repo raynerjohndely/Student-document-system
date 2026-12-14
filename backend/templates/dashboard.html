@@ -4,4 +4,4 @@
 {% for item in recent %}<div class="line"><a href="{% url 'request-detail' item.pk %}">{{ item.number }}</a><span>{{ item.document }}</span><span class="status {{ item.status }}">{{ item.get_status_display }}</span></div>{% empty %}<p class="empty">No requests yet.</p>{% endfor %}</section>
 <div class="chart-grid">{% for chart in charts %}<section class="panel"><h2>{{ chart.name }}</h2><div class="chart"><canvas aria-label="{{ chart.name }}" role="img"></canvas></div></section>{% endfor %}</div>
 {{ charts|json_script:"chart-data" }}{% endblock %}
-{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script><script src="{% static 'charts.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script><script src="{% static 'charts.js' %}?v=teal-magenta-gold" defer></script>{% endblock %}

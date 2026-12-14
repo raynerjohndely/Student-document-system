@@ -1,8 +1,9 @@
 from io import BytesIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from PIL import Image
 from rest_framework.test import APITestCase
 
@@ -10,6 +11,27 @@ from accounts.models import User
 from documents.models import DocumentRequirement, DocumentType
 from notifications.models import Notification
 from .models import AuditLog, DocumentRequest, ReleaseRecord, Status
+
+
+@override_settings(ROOT_URLCONF="config.phone_urls")
+class PhoneRoutesTests(SimpleTestCase):
+    def test_phone_service_keeps_api_routes_and_hides_the_office_console(self):
+        self.assertEqual(self.client.get("/api/docs/").status_code, 200)
+        self.assertEqual(self.client.get("/login/").status_code, 404)
+
+    def test_apk_download_requires_debug(self):
+        with TemporaryDirectory() as directory:
+            apk = Path(directory) / "apk" / "student-records-phone.apk"
+            apk.parent.mkdir()
+            apk.write_bytes(b"sample APK")
+            with self.settings(BASE_DIR=Path(directory), DEBUG=True, SECURE_SSL_REDIRECT=False):
+                response = self.client.get("/download/")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(b"".join(response.streaming_content), b"sample APK")
+                self.assertIn(apk.name, response["Content-Disposition"])
+            with self.settings(BASE_DIR=Path(directory), DEBUG=False, SECURE_SSL_REDIRECT=False):
+                self.assertEqual(self.client.get("/download/").status_code, 404)
+
 
 class WorkflowTests(APITestCase):
     @classmethod
@@ -83,6 +105,10 @@ class WorkflowTests(APITestCase):
         self.assertEqual(self.client.get("/api/reports/dashboard/", {"document": 999999}).data["completion_rate"], 0)
         self.assertEqual(self.client.get("/reports/").status_code, 200)
         self.assertContains(self.client.get("/reports/?export=csv"), response.data["number"])
+        invalid_report = self.client.get("/reports/", {"status": "invalid", "export": "csv"})
+        self.assertEqual(invalid_report.status_code, 200)
+        self.assertEqual(invalid_report.context["data"]["total_requests"], 0)
+        self.assertNotIn("Content-Disposition", invalid_report)
 
     def test_rejection_and_reassignment(self):
         item = self.submit().data["id"]

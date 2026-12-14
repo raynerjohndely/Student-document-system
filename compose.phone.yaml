@@ -1,0 +1,21 @@
+name: records-appdev5-lan
+services:
+  phone:
+    build: ./backend
+    env_file: backend/.env.phone-demo
+    environment:
+      ALLOWED_HOSTS: ${RECORDS_LAN_IP:?Set RECORDS_LAN_IP to the PC Wi-Fi IPv4 address},localhost,127.0.0.1
+    command: python manage.py runserver 0.0.0.0:8000 --noreload --settings=config.phone_settings
+    ports:
+      - "${RECORDS_LAN_IP:?Set RECORDS_LAN_IP}:8001:8000"
+    volumes:
+      - ./artifacts:/app/apk:ro
+      - media:/app/media
+networks:
+  default:
+    external: true
+    name: records-appdev5
+volumes:
+  media:
+    external: true
+    name: records-appdev5-media

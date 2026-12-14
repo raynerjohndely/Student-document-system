@@ -21,32 +21,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int index = 0;
   int unread = 0;
   int version = 0;
-  final List<NavigationDestination> student = const [
-    NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-    NavigationDestination(
-      icon: Icon(Icons.description_outlined),
-      label: 'Documents',
-    ),
-    NavigationDestination(icon: Icon(Icons.list_alt), label: 'My Requests'),
-    NavigationDestination(
-      icon: Icon(Icons.notifications_outlined),
-      label: 'Notifications',
-    ),
-    NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
-  ];
-  final List<NavigationDestination> staff = const [
-    NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-    NavigationDestination(
-      icon: Icon(Icons.assignment_outlined),
-      label: 'Assigned',
-    ),
-    NavigationDestination(icon: Icon(Icons.task_alt), label: 'Completed'),
-    NavigationDestination(
-      icon: Icon(Icons.notifications_outlined),
-      label: 'Notifications',
-    ),
-    NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
-  ];
 
   @override
   void initState() {
@@ -86,15 +60,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final isStaff = context.watch<Session>().staff;
-    final destinations = [...(isStaff ? staff : student)];
-    destinations[3] = NavigationDestination(
-      icon: Badge(
-        label: Text('$unread'),
-        isLabelVisible: unread > 0,
-        child: const Icon(Icons.notifications_outlined),
+    final destinations = [
+      const NavigationDestination(
+        icon: Icon(Icons.home_outlined),
+        label: 'Home',
       ),
-      label: 'Notifications',
-    );
+      if (isStaff) ...const [
+        NavigationDestination(
+          icon: Icon(Icons.assignment_outlined),
+          label: 'Assigned',
+        ),
+        NavigationDestination(icon: Icon(Icons.task_alt), label: 'Completed'),
+      ] else ...const [
+        NavigationDestination(
+          icon: Icon(Icons.description_outlined),
+          label: 'Documents',
+        ),
+        NavigationDestination(icon: Icon(Icons.list_alt), label: 'My Requests'),
+      ],
+      NavigationDestination(
+        icon: Badge(
+          label: Text('$unread'),
+          isLabelVisible: unread > 0,
+          child: const Icon(Icons.notifications_outlined),
+        ),
+        label: 'Notifications',
+      ),
+      const NavigationDestination(
+        icon: Icon(Icons.person_outline),
+        label: 'Profile',
+      ),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(index == 0 ? 'Student Records' : destinations[index].label),

@@ -13,27 +13,43 @@ Students submit and track academic document requests in an Android app. Administ
 
 ## Run the demo on this computer and an Android phone
 
-Open the [office console](http://localhost:8000/) on this computer and sign in as `demo_admin` or `demo_staff`. The three demo accounts share the password saved in the local `.env.demo-password` file.
+**Web.** On this PC, open [http://localhost:8000/](http://localhost:8000/) and sign in as `Admin` or `marisol.villanueva`. Use the matching password in `.env.local-accounts`.
 
-1. Connect your Android phone to the same trusted Wi-Fi as this computer.
-2. On the phone, open [Download Student Records for Android](http://192.168.254.113:8001/download/). You can also copy `artifacts/student-records-phone.apk` from this workspace to the phone over USB.
-3. Open the downloaded APK. If Android requests permission to install apps from your browser or Files app, enable it for the installation. Open Student Records and sign in as `demo_student` or `demo_staff`.
-4. Submit a request in Android, then open **Requests** in the office console to assign it. Follow the [demonstration walkthrough](documentation/USER_MANUAL.md) for verification and release.
+**Android.** Connect your phone to the same trusted Wi-Fi as the PC. Keep the PC awake and Docker Desktop open.
 
-The phone APK uses the development server at `192.168.254.113:8001`. Keep Docker Desktop running and this computer awake while testing. The existing `artifacts/student-records-demo.apk` uses the Android Studio emulator address instead.
+1. Download the updated APK from [http://192.168.254.105:8001/download/](http://192.168.254.105:8001/download/), or copy `artifacts/student-records-phone.apk` to your phone over USB.
+2. Tap the downloaded file, then tap **Install** or **Update**. Open **Student Records** and sign in as `mateo.santos` or `camille.garcia` using the matching password in `.env.local-accounts`.
+3. To check the connection, submit a student request in Android and look for it under **Requests** in the web console. Follow the [demonstration walkthrough](documentation/USER_MANUAL.md) for verification and release.
 
-If the containers have stopped, open Docker Desktop or run the following from PowerShell:
+The phone APK starts with the current demo server address. To change it, open **Server settings** on the sign-in screen, enter the new server URL, and tap **Save**. The existing `artifacts/student-records-demo.apk` uses the Android Studio emulator address.
+
+### Fictional accounts and records
+
+On the web, `marisol.villanueva` can view the full queue, while `camille.garcia` and `daniel.torres` can review their assigned requests. Each account has a separate local password. The sample profiles, requests, and supporting images are fictional.
+
+These fictional accounts are in the existing demo database. On a fresh database, `seed_data` creates `demo_admin`, `demo_staff`, and `demo_student`.
+
+### Restart the demo
+
+With Docker Desktop running, open PowerShell in the `student_document_system` directory:
 
 ```powershell
 docker start records-appdev5-db
-docker start records-appdev5-demo records-appdev5-phone
+docker start records-appdev5-demo
+$env:RECORDS_LAN_IP = '192.168.254.105'
+docker compose -f compose.phone.yaml up -d
 ```
 
-If this computer's Wi-Fi address changes, the phone APK and the `records-appdev5-phone` container must use the new address. See the Windows setup below for building an APK with a different address.
+The phone service uses the existing `records-appdev5` Docker network, `records-appdev5-media` volume, and `backend/.env.phone-demo`. If the PC's Wi-Fi IPv4 address changes, find it with `ipconfig`, update `RECORDS_LAN_IP` before running Compose, and use the same address with port `8001` in **Server settings**. For a separate installation, use the Windows setup below.
 
-## Quick start on Windows
+## Optional Windows setup with a new PostgreSQL database
 
-Install Python 3.13 or later, PostgreSQL 17, Git, Flutter with the Android SDK, and Cursor. Open this project folder in Cursor. In PostgreSQL, use the SQL Shell as the local database administrator and create a dedicated login and database.
+The Docker demo above already has PostgreSQL, migrations, and demo accounts. Follow this section only when setting up a separate, native Windows installation.
+
+Install Python 3.13 or later, PostgreSQL 17, Git, Flutter with the Android SDK, and Cursor. Open this project folder in Cursor.
+
+1. In the Windows Start menu, open **SQL Shell (psql)**. Connect to your local PostgreSQL server as the `postgres` administrator. Use the database password you set when installing PostgreSQL.
+2. At the `postgres=#` prompt, enter the three commands below. When `\password records` prompts for a password, enter a new password for the `records` database user. The `sql` label denotes the code block's language and is not a command. These commands must run inside SQL Shell.
 
 ```sql
 CREATE ROLE records LOGIN CREATEDB;
@@ -43,11 +59,14 @@ CREATE DATABASE records OWNER records;
 
 `CREATEDB` is for the developer role so Django can create its test database. Use a separate production role and database.
 
+After creating the role and database, switch back to PowerShell. The first two lines below enter the backend from either `APP_DEV5` or `student_document_system` and stop if the folder is missing. Run them before creating the virtual environment. Copy `.env.example` only on first setup. If `.env` already exists, edit it to point to your new PostgreSQL installation.
+
 ```powershell
-cd backend
+$backend = if (Test-Path .\student_document_system\backend\manage.py) { '.\student_document_system\backend' } else { '.\backend' }
+Set-Location -LiteralPath $backend -ErrorAction Stop
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Enter the PostgreSQL password in .env before continuing.
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py createsuperuser
@@ -68,7 +87,7 @@ flutter pub get
 flutter run --flavor demo
 ```
 
-The Android emulator uses `http://10.0.2.2:8000/api/`. For a physical phone, add the computer's Wi-Fi address to Django's `ALLOWED_HOSTS`. For a direct Windows development server on port 8000, build from the `mobile` directory:
+The Android emulator uses `http://10.0.2.2:8000/api/`. For a physical phone, add the computer's Wi-Fi address to Django's `ALLOWED_HOSTS` and enter `http://YOUR_COMPUTER_IP:8000` in the demo app's **Server settings**. To build a new APK with that address as the default, run this from the `mobile` directory:
 
 ```powershell
 flutter build apk --release --flavor demo --dart-define=API_BASE_URL=http://YOUR_COMPUTER_IP:8000/api/

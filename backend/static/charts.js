@@ -9,8 +9,8 @@ if (source && typeof Chart !== 'undefined') {
         labels: chart.data.map(([label]) => label),
         datasets: [{
           data: chart.data.map(([, count]) => count),
-          backgroundColor: ['#2563eb','#64748b','#f59e0b','#7c3aed','#059669','#dc2626'],
-          borderColor: chart.type === 'line' ? '#2563eb' : '#fff',
+          backgroundColor: ['#08756d', '#a11964', '#d9a72e', '#64748b', '#63a59b', '#b91c1c'],
+          borderColor: chart.type === 'line' ? '#08756d' : '#fff',
         }],
       },
       options: { maintainAspectRatio: false, plugins: { legend: { display: chart.type === 'doughnut' } } },

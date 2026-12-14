@@ -12,7 +12,7 @@ router = SimpleRouter(use_regex_path=False)
 router.register("documents", api.Catalog, basename="document")
 router.register("requests", api.Requests, basename="request")
 router.register("notifications", Notifications, basename="notification")
-urlpatterns = [
+api_urlpatterns = [
     path("api/auth/register/", auth.Register.as_view()),
     path("api/auth/login/", auth.Login.as_view()),
     path("api/auth/token/refresh/", auth.Refresh.as_view()),
@@ -27,5 +27,5 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(authentication_classes=[], permission_classes=[]), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema", authentication_classes=[], permission_classes=[])),
     path("api/", include(router.urls)),
-    path("", include(web.urlpatterns)),
 ]
+urlpatterns = [*api_urlpatterns, path("", include(web.urlpatterns))]

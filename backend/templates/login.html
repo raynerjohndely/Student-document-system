@@ -1,4 +1,19 @@
-{% extends "base.html" %}{% block content %}
-<section class="panel login-card"><p class="office-label">Student Records</p><h1>Office sign in</h1>
-<form method="post">{% csrf_token %}{{ form.as_div }}<input type="hidden" name="next" value="{{ next }}"><button class="btn btn-primary w-100 mt-3">Sign in</button></form></section>
+{% extends "base.html" %}{% load static %}{% block content %}
+<section class="panel login-card">
+  <p class="office-label">Student Records</p>
+  <h1>Office sign in</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary w-100 mt-3">Sign in</button>
+  </form>
+  {% if android_apk %}
+    <section class="app-download" aria-labelledby="app-download-title">
+      <h2 id="app-download-title">Student mobile app</h2>
+      <a class="btn btn-app-download w-100" href="{% static android_apk %}" download="student-records.apk">Download the Android app</a>
+      <p>Open the downloaded APK on your Android phone to install it.</p>
+    </section>
+  {% endif %}
+</section>
 {% endblock %}

@@ -71,6 +71,9 @@ def store_attachments(item, entries, stored):
         attachment.save()
 
 def attachment_entries(files, allowed):
+    limit = settings.MAX_UPLOAD_TOTAL_BYTES
+    if limit is not None and sum(upload.size for _, uploads in files.lists() for upload in uploads) > limit:
+        raise ValidationError("Attachments must total no more than 4 MiB per submission.")
     entries = []
     field_ids = {f"requirement_{identifier}": identifier for identifier in allowed}
     for key, uploads in files.lists():

@@ -64,6 +64,7 @@ class RecordsApp extends StatelessWidget {
                       onPressed: session.restore,
                       child: const Text('Retry'),
                     ),
+                    const ServerSettingsButton(),
                   ],
                 ),
               ),

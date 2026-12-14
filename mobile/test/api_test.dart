@@ -10,6 +10,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({
       'access': 'test-access',
       'refresh': 'test-refresh',
+      'tokenApiBase': RecordsApi().baseUrl,
     });
     final api = RecordsApi();
     await api.restore();
@@ -39,4 +40,37 @@ void main() {
     await api.clear();
     expect(api.access, isNull);
   });
+
+  test('Changing servers clears tokens and persists the new URL', () async {
+    final api = RecordsApi(allowServerOverride: true);
+    FlutterSecureStorage.setMockInitialValues({
+      'access': 'old-access',
+      'refresh': 'old-refresh',
+      'tokenApiBase': api.baseUrl,
+    });
+    await api.restore();
+    expect(api.access, 'old-access');
+    await expectLater(
+      api.configureServer('ftp://192.168.1.20'),
+      throwsFormatException,
+    );
+    expect(api.access, 'old-access');
+
+    await api.configureServer('http://192.168.1.20:8001');
+    final reopened = RecordsApi(allowServerOverride: true);
+    await reopened.restore();
+    expect(reopened.baseUrl, 'http://192.168.1.20:8001/api/');
+    expect(reopened.access, isNull);
+    expect(reopened.refreshToken, isNull);
+  });
+
+  test(
+    'Legacy tokens without a recorded server require a new sign-in',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({'refresh': 'old-refresh'});
+      final api = RecordsApi();
+      await api.restore();
+      expect(api.refreshToken, isNull);
+    },
+  );
 }
